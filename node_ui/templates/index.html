@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyChain Sentinel — Nodo {{ port }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0E0F14;
+            color: #E8E6E1;
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .header {
+            background: linear-gradient(135deg, #5B6EF5, #9B5CF6);
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+        }
+        .header p {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 2px;
+        }
+        .status-badge {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 13px;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* ── Layout ── */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        /* ── Cards ── */
+        .card {
+            background: #13141A;
+            border: 1px solid #1E2030;
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #F0EEE9;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── Métricas ── */
+        .metric-card {
+            background: #13141A;
+            border: 1px solid #1E2030;
+            border-radius: 14px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #5B6EF5, #9B5CF6);
+        }
+        .metric-icon { font-size: 20px; margin-bottom: 10px; }
+        .metric-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #F0EEE9;
+        }
+        .metric-label {
+            font-size: 11px;
+            color: #6B6F85;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 4px;
+        }
+
+        /* ── Formularios ── */
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #8B8FA8;
+            margin-bottom: 6px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            background: #0E0F14;
+            border: 1px solid #1E2030;
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: #E8E6E1;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #5B6EF5;
+            box-shadow: 0 0 0 3px rgba(91,110,245,0.15);
+        }
+
+        /* ── Botones ── */
+        .btn {
+            background: linear-gradient(135deg, #5B6EF5, #9B5CF6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(91,110,245,0.35);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #5B6EF5;
+            color: #5B6EF5;
+        }
+        .btn-outline:hover {
+            background: #5B6EF5;
+            color: white;
+        }
+
+        /* ── Tabla de bloques ── */
+        .block-table { width: 100%; border-collapse: collapse; }
+        .block-table th {
+            font-size: 11px;
+            color: #6B6F85;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #1E2030;
+        }
+        .block-table td {
+            padding: 12px;
+            font-size: 13px;
+            border-bottom: 1px solid #1E2030;
+            color: #C9C7C2;
+        }
+        .block-table tr:last-child td { border-bottom: none; }
+        .block-table tr:hover td { background: #1A1C26; }
+        .hash-text {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: #5B6EF5;
+        }
+
+        /* ── Log ── */
+        .log-container {
+            background: #0E0F14;
+            border-radius: 10px;
+            padding: 14px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .log-item {
+            display: flex;
+            gap: 10px;
+            padding: 4px 0;
+            border-bottom: 1px solid #1E2030;
+            font-size: 12px;
+        }
+        .log-time {
+            font-family: 'DM Mono', monospace;
+            color: #5B6EF5;
+            flex-shrink: 0;
+        }
+        .log-msg { color: #8B8FA8; }
+
+        /* ── Peers ── */
+        .peer-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: #0E0F14;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: #8B8FA8;
+        }
+        .peer-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22C55E;
+        }
+
+        /* ── Alertas ── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 12px;
+            display: none;
+        }
+        .alert-success {
+            background: #0D2B1F;
+            border: 1px solid #166534;
+            color: #4ADE80;
+        }
+        .alert-error {
+            background: #2B0D0D;
+            border: 1px solid #991B1B;
+            color: #F87171;
+        }
+        .alert-show { display: block; }
+
+        /* ── Badge ── */
+        .badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-ok { background: #0D2B1F; color: #22C55E; }
+        .badge-error { background: #2B0D0D; color: #EF4444; }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div>
+        <h1>🔗 PyChain Sentinel</h1>
+        <p>Nodo P2P activo en puerto {{ port }}</p>
+    </div>
+    <div class="status-badge" id="statusBadge">⚡ Activo</div>
+</div>
+
+<div class="container">
+
+    <!-- Métricas -->
+    <div class="grid-3" id="metricas">
+        <div class="metric-card">
+            <div class="metric-icon">📦</div>
+            <div class="metric-num" id="totalBloques">—</div>
+            <div class="metric-label">Bloques totales</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-icon">👥</div>
+            <div class="metric-num" id="totalPeers">—</div>
+            <div class="metric-label">Nodos conectados</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-icon">🛡️</div>
+            <div class="metric-num" id="integridad">—</div>
+            <div class="metric-label">Integridad</div>
+        </div>
+    </div>
+
+    <!-- Grid principal -->
+    <div class="grid">
+
+        <!-- Registrar actividad -->
+        <div class="card">
+            <div class="card-title">⛏️ Registrar Actividad</div>
+            <div class="form-group">
+                <label>Responsable</label>
+                <input type="text" id="inputUser" placeholder="Ej: Cesar Cascabita">
+            </div>
+            <div class="form-group">
+                <label>Acción</label>
+                <input type="text" id="inputAction" placeholder="Ej: Modificó registro #3">
+            </div>
+            <button class="btn" onclick="registrar()">⛏️ Minar y difundir</button>
+            <div class="alert" id="alertRegistrar"></div>
+        </div>
+
+        <!-- Conectar nodo -->
+        <div class="card">
+            <div class="card-title">🌐 Conectar con Nodo</div>
+            <div class="form-group">
+                <label>Host del nodo vecino</label>
+                <input type="text" id="inputPeerHost" placeholder="Ej: node2 (o localhost)">
+            </div>
+            <div class="form-group">
+                <label>Puerto del nodo vecino</label>
+                <input type="number" id="inputPeer" placeholder="Ej: 5001">
+            </div>
+            <button class="btn" onclick="conectar()">🔗 Conectar</button>
+            <div class="alert" id="alertConectar"></div>
+
+            <div style="margin-top: 20px;">
+                <div class="card-title" style="margin-bottom: 10px;">Nodos conectados</div>
+                <div id="listaPeers">
+                    <div style="font-size:12px;color:#6B6F85">Sin conexiones aún</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Auditoría -->
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="card-title">🛡️ Auditoría de Integridad</div>
+        <button class="btn btn-outline" onclick="auditar()" style="width:auto;padding:8px 20px">
+            🔍 Ejecutar auditoría
+        </button>
+        <div class="alert" id="alertAuditoria"></div>
+    </div>
+
+    <!-- Historial de bloques -->
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="card-title">📋 Historial de Bloques</div>
+        <div style="overflow-x: auto;">
+            <table class="block-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Timestamp</th>
+                        <th>Responsable</th>
+                        <th>Acción</th>
+                        <th>Hash</th>
+                        <th>Nonce</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaBloques">
+                    <tr><td colspan="6" style="color:#6B6F85;text-align:center">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Log de actividad -->
+    <div class="card">
+        <div class="card-title">📡 Log de Actividad</div>
+        <div class="log-container" id="logContainer">
+            <div style="font-size:12px;color:#6B6F85">Sin actividad aún...</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ── Cargar estado del nodo ─────────────────────────────────────────────
+    async function cargarEstado() {
+        try {
+            const res  = await fetch("/api/estado");
+            const data = await res.json();
+
+            document.getElementById("totalBloques").textContent = data.total_bloques;
+            document.getElementById("totalPeers").textContent   = data.peers.length;
+            document.getElementById("integridad").innerHTML     = data.integra
+                ? '<span class="badge badge-ok">✓ OK</span>'
+                : '<span class="badge badge-error">✗ Alerta</span>';
+
+            // Peers
+            const listaPeers = document.getElementById("listaPeers");
+            if (data.peers.length === 0) {
+                listaPeers.innerHTML = '<div style="font-size:12px;color:#6B6F85">Sin conexiones aún</div>';
+            } else {
+                listaPeers.innerHTML = data.peers.map(p =>
+                    `<div class="peer-item"><div class="peer-dot"></div>${p[0]}:${p[1]}</div>`
+                ).join("");
+            }
+        } catch (e) {
+            console.error("Error cargando estado:", e);
+        }
+    }
+
+    // ── Cargar bloques ─────────────────────────────────────────────────────
+    async function cargarBloques() {
+        try {
+            const res    = await fetch("/api/bloques");
+            const bloques = await res.json();
+            const tbody  = document.getElementById("tablaBloques");
+
+            if (bloques.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="color:#6B6F85;text-align:center">Sin bloques</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = bloques.reverse().map(b => `
+                <tr>
+                    <td><span class="hash-text">#${String(b.index).padStart(3,"0")}</span></td>
+                    <td style="font-size:12px">${b.timestamp}</td>
+                    <td><strong>${b.user}</strong></td>
+                    <td style="color:#8B8FA8">${b.action}</td>
+                    <td><span class="hash-text">${b.hash}</span></td>
+                    <td style="color:#6B6F85">${b.nonce}</td>
+                </tr>
+            `).join("");
+        } catch (e) {
+            console.error("Error cargando bloques:", e);
+        }
+    }
+
+    // ── Cargar log ─────────────────────────────────────────────────────────
+    async function cargarLog() {
+        try {
+            const res  = await fetch("/api/log");
+            const logs = await res.json();
+            const cont = document.getElementById("logContainer");
+
+            if (logs.length === 0) {
+                cont.innerHTML = '<div style="font-size:12px;color:#6B6F85">Sin actividad aún...</div>';
+                return;
+            }
+
+            cont.innerHTML = logs.reverse().map(l => `
+                <div class="log-item">
+                    <span class="log-time">${l.tiempo}</span>
+                    <span class="log-msg">${l.mensaje}</span>
+                </div>
+            `).join("");
+        } catch (e) {
+            console.error("Error cargando log:", e);
+        }
+    }
+
+    // ── Registrar bloque ───────────────────────────────────────────────────
+    async function registrar() {
+        const user   = document.getElementById("inputUser").value.trim();
+        const action = document.getElementById("inputAction").value.trim();
+        const alert  = document.getElementById("alertRegistrar");
+
+        if (!user || !action) {
+            mostrarAlerta(alert, "⚠️ El nombre y la acción son obligatorios.", "error");
+            return;
+        }
+
+        try {
+            const res  = await fetch("/api/registrar", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user, action })
+            });
+            const data = await res.json();
+
+            if (data.error) {
+                mostrarAlerta(alert, `❌ ${data.error}`, "error");
+            } else {
+                mostrarAlerta(alert, `✅ ${data.msg}`, "success");
+                document.getElementById("inputUser").value   = "";
+                document.getElementById("inputAction").value = "";
+                actualizar();
+            }
+        } catch (e) {
+            mostrarAlerta(alert, "❌ Error conectando con el nodo.", "error");
+        }
+    }
+
+    // ── Conectar con vecino ────────────────────────────────────────────────
+    async function conectar() {
+        const host   = document.getElementById("inputPeerHost").value.trim() || "localhost";
+        const puerto = document.getElementById("inputPeer").value.trim();
+        const alert  = document.getElementById("alertConectar");
+
+        if (!puerto) {
+            mostrarAlerta(alert, "⚠️ Escribe el puerto del vecino.", "error");
+            return;
+        }
+
+        try {
+            const res  = await fetch("/api/conectar", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ host, puerto: parseInt(puerto) })
+            });
+            const data = await res.json();
+            mostrarAlerta(alert, `✅ ${data.msg}`, "success");
+            document.getElementById("inputPeerHost").value = "";
+            document.getElementById("inputPeer").value = "";
+            actualizar();
+        } catch (e) {
+            mostrarAlerta(alert, "❌ Error conectando.", "error");
+        }
+    }
+
+    // ── Auditoría ──────────────────────────────────────────────────────────
+    async function auditar() {
+        const alert = document.getElementById("alertAuditoria");
+        try {
+            const res  = await fetch("/api/auditoria");
+            const data = await res.json();
+            if (data.valida) {
+                mostrarAlerta(alert, `✅ ${data.mensaje}`, "success");
+            } else {
+                mostrarAlerta(alert, `❌ ${data.mensaje}`, "error");
+            }
+            actualizar();
+        } catch (e) {
+            mostrarAlerta(alert, "❌ Error ejecutando auditoría.", "error");
+        }
+    }
+
+    // ── Utilidades ─────────────────────────────────────────────────────────
+    function mostrarAlerta(el, msg, tipo) {
+        el.textContent = msg;
+        el.className   = `alert alert-${tipo} alert-show`;
+        setTimeout(() => el.classList.remove("alert-show"), 4000);
+    }
+
+    function actualizar() {
+        cargarEstado();
+        cargarBloques();
+        cargarLog();
+    }
+
+    // ── Auto-actualizar cada 3 segundos ───────────────────────────────────
+    actualizar();
+    setInterval(actualizar, 3000);
+</script>
+
+</body>
+</html>

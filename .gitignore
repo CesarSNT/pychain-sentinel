@@ -1,0 +1,29 @@
+# Entornos virtuales
+venv/
+env/
+.venv/
+
+# Bytecode de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Datos generados en tiempo de ejecución (bases de datos y snapshots de la cadena)
+*.db
+blockchain_data.json
+blockchain_nodo_*.json
+
+# Claves criptográficas: nunca deben commitearse, se generan por usuario en runtime
+keys/*.pem
+
+# Reportes PDF generados
+reports/output/*.pdf
+
+# Cache de tests
+.pytest_cache/
+
+# Variables de entorno locales
+.env
+
+# Artefacto accidental (archivo vacío sin extensión en la raíz)
+/python
